@@ -1,0 +1,238 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── shadcn & Theme Variables ─── */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+
+    --primary: 263 69% 42%;
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+
+    --accent: 263 69% 42%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 263 69% 42%;
+
+    --radius: 0.625rem;
+
+    --font-sans: 'Poppins', var(--font-poppins), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Poppins', var(--font-poppins), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+    --surface-primary: #FAFAF9;
+    --surface-secondary: #FFFFFF;
+    --surface-tertiary: #F4F4F5;
+    --surface-elevated: #FFFFFF;
+
+    --border-primary: #E4E4E7;
+    --border-secondary: #F4F4F5;
+
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.08), 0 2px 6px -1px rgb(0 0 0 / 0.04);
+    --shadow-lg: 0 10px 24px -3px rgb(0 0 0 / 0.1), 0 4px 10px -2px rgb(0 0 0 / 0.05);
+
+    color-scheme: light;
+  }
+
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 263 69% 55%;
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+
+    --accent: 263 69% 42%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 263 69% 55%;
+
+    --surface-primary: #09090B;
+    --surface-secondary: #18181B;
+    --surface-tertiary: #27272A;
+    --surface-elevated: #121215;
+
+    --border-primary: #27272A;
+    --border-secondary: #3F3F46;
+
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4), 0 1px 4px rgba(0, 0, 0, 0.2);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.25);
+
+    color-scheme: dark;
+  }
+}
+
+/* ─── Font Weight Cap: Max 500 boldness for Poppins ─── */
+h1, h2, h3, h4, h5, h6, b, strong, th, .font-semibold, .font-bold, .font-extrabold, .font-black {
+  font-weight: 500 !important;
+}
+
+/* ─── Base Styles ─── */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--surface-primary);
+  color: #09090B;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.dark body {
+  color: #F4F4F5;
+}
+
+/* ─── Display Font Utility ─── */
+.font-display {
+  font-family: var(--font-display);
+}
+
+::selection {
+  background-color: #5B21B6;
+  color: #FFFFFF;
+}
+
+.dark ::selection {
+  background-color: #5B21B6;
+  color: #FFFFFF;
+}
+
+/* ─── Pressable Micro-Feedback ─── */
+@media (hover: hover) and (pointer: fine) {
+  .pressable {
+    transition: transform 140ms var(--ease-out),
+                background-color 140ms var(--ease-out),
+                border-color 140ms var(--ease-out),
+                color 140ms var(--ease-out);
+  }
+  .pressable:active {
+    transform: scale(0.98);
+  }
+}
+
+/* ─── Custom Scrollbar ─── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4D4D8;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A1A1AA;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #27272A;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+
+/* ─── Reduced Motion ─── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* ─── Keyboard Badge ─── */
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  background-color: var(--surface-tertiary);
+  border: 1px solid var(--border-primary);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: #71717A;
+  line-height: 1.6;
+}
+.dark kbd { color: #A1A1AA; }
+
+/* ─── Focus Visible ─── */
+:focus-visible {
+  outline: 2px solid #5B21B6;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ─── Toggle Switch ─── */
+.toggle-switch {
+  position: relative;
+  width: 34px;
+  height: 18px;
+  border-radius: 10px;
+  background-color: #E4E4E7;
+  border: none;
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-out);
+  padding: 0;
+}
+.toggle-switch[data-checked="true"] { background-color: #5B21B6; }
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  transition: transform 160ms var(--ease-out);
+}
+.toggle-switch[data-checked="true"]::after { transform: translateX(16px); }
+.dark .toggle-switch { background-color: #27272A; }
+.dark .toggle-switch[data-checked="true"] { background-color: #5B21B6; }

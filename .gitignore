@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs & caches
+dist/
+.next/
+out/
+*.tsbuildinfo
+.turbo/
+
+# Environment & local config
+.env
+.env.local
+.env.*.local
+
+# Operating System files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# AI & Agentic Development tools (keep local)
+.agents/
+agent/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.impeccable/
+.opencode/
+.cloud/
+skills-lock.json
+
+# Editor settings
+.vscode/
+.idea/
