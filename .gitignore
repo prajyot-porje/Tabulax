@@ -9,6 +9,11 @@ out/
 *.tsbuildinfo
 .turbo/
 
+# Data & Spreadsheet files (keep local)
+*.xlsx
+*.xls
+*.csv
+
 # Environment & local config
 .env
 .env.local
