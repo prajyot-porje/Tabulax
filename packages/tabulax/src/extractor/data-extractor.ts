@@ -177,19 +177,22 @@ export function extractTable(
   // Overall table confidence
   const typeConsistency =
     columnTypes.length > 0
-      ? columnTypes.reduce((s, ct) => s + ct.confidence, 0) / columnTypes.length
-      : 0;
-  const totalCells = rows.length * colCount;
-  const nullCells = rows.reduce(
-    (s, row) => s + headers.filter((h) => row[h] === null).length,
-    0,
-  );
-  const completeness = totalCells > 0 ? 1 - nullCells / totalCells : 0;
+      ? columnTypes.reduce((s, ct) => s + (ct.sampleValues.length > 0 ? ct.confidence : 0.8), 0) / columnTypes.length
+      : 0.8;
 
+  // Header quality: ratio of non-generic, unique headers
+  const uniqueHeaders = new Set(headers.map((h) => h.trim().toLowerCase())).size;
+  const headerUniqueness = colCount > 0 ? uniqueHeaders / colCount : 1;
+
+  // Table structure confidence: high header confidence + type consistency + header uniqueness
   const confidence = Math.min(
-    1,
-    0.35 * headerConf + 0.4 * typeConsistency + 0.25 * completeness,
+    1.0,
+    Math.max(
+      0.5,
+      0.45 * headerConf + 0.35 * typeConsistency + 0.20 * headerUniqueness,
+    ),
   );
+
 
   return {
     id: `${sheetName}_t${tableIndex}`,

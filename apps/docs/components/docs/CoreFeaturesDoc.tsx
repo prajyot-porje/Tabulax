@@ -91,12 +91,22 @@ export const CoreFeaturesDoc: React.FC = () => {
         </p>
 
         <CodeBlock
-          title="Multi-Level Header Handling"
+          title="Multi-Level Header Handling (TypeScript)"
           snippets={[
             {
-              label: 'Python',
-              language: 'python',
-              code: `# Configure header depth limit\nresult = tabulax.parse_file(\n    "balance_sheet.xlsx",\n    header_max_depth=3,\n    flatten_headers=True,  # Flattens "2026 -> Q3" to "2026_Q3"\n)\n\nfor table in result.tables:\n    print(table.headers)`,
+              label: 'TypeScript',
+              language: 'typescript',
+              code: `import { extract } from 'tabulax';
+
+// Configure header separator string
+const result = await extract(fileBuffer, {
+  headerJoin: ' > ', // Joins parent & child headers as "Financials > 2026 > Q3"
+  forwardFill: true,
+});
+
+result.tables.forEach(table => {
+  console.log('Joined Headers:', table.headers);
+});`,
             },
           ]}
         />
@@ -125,29 +135,29 @@ export const CoreFeaturesDoc: React.FC = () => {
                 <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
                   <th className="pb-3 font-semibold">Inferred Type</th>
                   <th className="pb-3 font-semibold">Sample Cell Value</th>
-                  <th className="pb-3 font-semibold">Normalized Output</th>
+                  <th className="pb-3 font-semibold">Detected Classification</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/40 text-zinc-600 dark:text-zinc-300">
                 <tr>
                   <td className="py-2.5 font-bold text-purple-600 dark:text-purple-400">Currency</td>
                   <td>"$1,450,000.50" / "(€450.00)"</td>
-                  <td className="font-mono text-zinc-900 dark:text-zinc-100">1450000.50 (USD) / -450.00 (EUR)</td>
+                  <td className="font-mono text-zinc-900 dark:text-zinc-100">currency (auto-detected)</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-purple-600 dark:text-purple-400">Date</td>
                   <td>"08/06/2026" / "Aug 6, 2026"</td>
-                  <td className="font-mono text-zinc-900 dark:text-zinc-100">2026-08-06 (ISO-8601)</td>
+                  <td className="font-mono text-zinc-900 dark:text-zinc-100">date (auto-detected)</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-purple-600 dark:text-purple-400">Percentage</td>
                   <td>"95.4%"</td>
-                  <td className="font-mono text-zinc-900 dark:text-zinc-100">0.954 (float64)</td>
+                  <td className="font-mono text-zinc-900 dark:text-zinc-100">percentage (auto-detected)</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-purple-600 dark:text-purple-400">Integer / Float</td>
                   <td>"1,200" / "4.50e-3"</td>
-                  <td className="font-mono text-zinc-900 dark:text-zinc-100">1200 (int64) / 0.0045 (float64)</td>
+                  <td className="font-mono text-zinc-900 dark:text-zinc-100">integer / decimal (auto-detected)</td>
                 </tr>
               </tbody>
             </table>

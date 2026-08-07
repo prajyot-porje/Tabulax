@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CodeBlock } from '../CodeBlock';
-import { Play, ArrowRight, CheckCircle2, FileSpreadsheet } from 'lucide-react';
+import { Play, ArrowRight } from 'lucide-react';
 
 export const QuickstartDoc: React.FC = () => {
   const reduce = useReducedMotion();
@@ -23,7 +23,7 @@ export const QuickstartDoc: React.FC = () => {
           Quickstart Guide
         </h1>
         <p className="text-base text-zinc-500 dark:text-zinc-400 max-w-2xl font-light leading-relaxed">
-          Learn how to extract structured multi-table matrices from messy Excel spreadsheets and CSV files in less than 5 minutes.
+          Learn how to extract structured multi-table matrices from messy Excel spreadsheets (.xlsx) and CSV files in less than 5 minutes.
         </p>
       </div>
 
@@ -34,25 +34,43 @@ export const QuickstartDoc: React.FC = () => {
             1
           </span>
           <h2 className="font-display text-2xl font-normal text-zinc-900 dark:text-zinc-100 tracking-tight">
-            Load Spreadsheet File
+            Load Spreadsheet File Buffer
           </h2>
         </div>
         <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-2xl">
-          Pass a local file path, file buffer, or stream into <code>tabulax.parse_file()</code> or <code>parseBuffer()</code>. Tabulax supports <code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>, and <code>.tsv</code> formats natively.
+          Pass a local file <code>Buffer</code> or browser <code>ArrayBuffer</code> into <code>extract(input, options)</code>. Tabulax automatically auto-detects whether the file format is <code>.xlsx</code> or <code>.csv</code> based on magic bytes or mimeType.
         </p>
 
         <CodeBlock
           title="Basic File Parse"
           snippets={[
             {
-              label: 'Python',
-              language: 'python',
-              code: `import tabulax\n\n# Read spreadsheet file directly from disk\nresult = tabulax.parse_file("q3_report.xlsx")\n\nprint(f"Total Tables Detected: {len(result.tables)}")\nprint(f"Overall Matrix Confidence: {result.overall_confidence * 100:.1f}%")`,
+              label: 'TypeScript (Node.js)',
+              language: 'typescript',
+              code: `import { extract } from 'tabulax';
+import * as fs from 'fs';
+
+// Read file buffer from disk
+const buffer = fs.readFileSync('q3_report.xlsx');
+
+// Extract all tables and sheet statistics
+const result = await extract(buffer);
+
+console.log(\`Tables Found: \${result.tables.length}\`);
+console.log(\`Overall Confidence: \${(result.confidence * 100).toFixed(1)}%\`);
+console.log(\`Execution Time: \${result.processingTimeMs}ms\`);`,
             },
             {
-              label: 'TypeScript',
+              label: 'TypeScript (Browser)',
               language: 'typescript',
-              code: `import { Tabulax } from 'tabulax';\nimport * as fs from 'fs';\n\nconst engine = new Tabulax();\nconst buffer = fs.readFileSync('q3_report.xlsx');\n\nconst result = await engine.parseBuffer(buffer);\nconsole.log(\`Extracted \${result.tables.length} structured tables in \${result.executionTimeMs}ms\`);`,
+              code: `import { extract } from 'tabulax';
+
+// Pass ArrayBuffer from file input or fetch
+const response = await fetch('/q3_report.xlsx');
+const arrayBuffer = await response.arrayBuffer();
+
+const result = await extract(arrayBuffer, { filename: 'q3_report.xlsx' });
+console.log(result.tables);`,
             },
           ]}
         />
@@ -69,21 +87,24 @@ export const QuickstartDoc: React.FC = () => {
           </h2>
         </div>
         <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-2xl">
-          Each detected region contains its precise spreadsheet coordinate bounding box (e.g. <code>B4:E12</code>), stacked header structure, inferred column types, and clean data rows.
+          Each detected table in <code>result.tables</code> contains its sheet name, coordinate bounding box region (e.g. <code>r: 3..12, c: 1..5</code>), cleaned stacked headers, data rows, and inferred column types.
         </p>
 
         <CodeBlock
-          title="Iterate Table Regions"
+          title="Iterate Extracted Tables"
           snippets={[
-            {
-              label: 'Python',
-              language: 'python',
-              code: `for idx, table in enumerate(result.tables):\n    print(f"--- Table #{idx + 1}: {table.name} ---")\n    print(f"Bounding Box: {table.bounding_box}")\n    print(f"Headers: {table.headers}")\n    print(f"Inferred Types: {table.column_types}")\n    \n    # Export first 3 data rows\n    for row in table.rows[:3]:\n        print(row)`,
-            },
             {
               label: 'TypeScript',
               language: 'typescript',
-              code: `result.tables.forEach((table, idx) => {\n  console.log(\`Table #\${idx + 1}: \${table.name}\`);\n  console.log(\`BBox: \${table.boundingBox}, Score: \${table.confidence}\`);\n  console.table(table.toObjects());\n});`,
+              code: `result.tables.forEach((table, idx) => {
+  console.log(\`--- Table #\${idx + 1} (\${table.sheetName}) ---\`);
+  console.log(\`Headers:\`, table.headers);
+  console.log(\`Column Types:\`, table.columnTypes.map(c => \`\${c.header}: \${c.inferredType}\`));
+  console.log(\`Data Rows Count:\`, table.rowCount);
+  
+  // Inspect first data row object
+  console.log('Sample Row:', table.rows[0]);
+});`,
             },
           ]}
         />
@@ -96,25 +117,30 @@ export const QuickstartDoc: React.FC = () => {
             3
           </span>
           <h2 className="font-display text-2xl font-normal text-zinc-900 dark:text-zinc-100 tracking-tight">
-            Export to Pandas, Polars, or JSON
+            Process Data & Types
           </h2>
         </div>
         <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-2xl">
-          Convert extracted table regions into Pandas DataFrames, Polars LazyFrames, or structured JSON arrays with zero copy overhead.
+          Use the cleaned <code>table.rows</code> (array of objects keyed by header names) directly in your API responses, databases, or frontend UI components.
         </p>
 
         <CodeBlock
-          title="Export Formats"
+          title="JSON & Object Serialization"
           snippets={[
             {
-              label: 'Python Pandas',
-              language: 'python',
-              code: `# Convert table directly into pandas DataFrame\ndf = result.tables[0].to_pandas()\n\n# Compute summary stats\nprint(df.describe())`,
-            },
-            {
-              label: 'JSON Export',
+              label: 'TypeScript',
               language: 'typescript',
-              code: `// Export structured JSON output\nconst jsonOutput = JSON.stringify(result.toDict(), null, 2);\nconsole.log(jsonOutput);`,
+              code: `// Serialize extracted data to JSON
+const jsonOutput = JSON.stringify({
+  sheets: result.sheets,
+  tables: result.tables.map(t => ({
+    sheet: t.sheetName,
+    headers: t.headers,
+    rows: t.rows,
+  })),
+}, null, 2);
+
+console.log(jsonOutput);`,
             },
           ]}
         />
@@ -138,3 +164,4 @@ export const QuickstartDoc: React.FC = () => {
     </div>
   );
 };
+

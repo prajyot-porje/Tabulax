@@ -8,15 +8,34 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
+  "author": {
+    "name": "Prajyot Porje",
+    "url": "https://github.com/prajyot-porje"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prajyot-porje/tabulax.git"
+  },
+  "bugs": {
+    "url": "https://github.com/prajyot-porje/tabulax/issues"
+  },
+  "homepage": "https://github.com/prajyot-porje/tabulax#readme",
+
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
@@ -36,6 +55,10 @@
     "header-detection"
   ],
   "license": "MIT",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "dependencies": {
     "exceljs": "^4.4.0",
     "papaparse": "^5.4.1"

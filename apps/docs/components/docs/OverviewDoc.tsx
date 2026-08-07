@@ -1,8 +1,7 @@
-'use client';
-
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CodeBlock } from '../CodeBlock';
+import { InstallCommand } from '../InstallCommand';
 import { ArrowRight, ShieldCheck, Zap, Layers, CheckCircle2 } from 'lucide-react';
 
 interface OverviewDocProps {
@@ -61,7 +60,7 @@ export const OverviewDoc: React.FC<OverviewDocProps> = ({ onNavigateToPlayground
             {
               icon: Zap,
               title: 'Sub-10ms Parse Times',
-              desc: 'Runs in pure WebAssembly & C-extension routines. Operates 100x faster than cloud LLM vision scrapers.',
+              desc: 'High-speed matrix density scanning in Node.js & browser runtimes. Operates orders of magnitude faster than cloud LLM vision scrapers.',
               iconColor: 'text-purple-500'
             },
             {
@@ -73,7 +72,7 @@ export const OverviewDoc: React.FC<OverviewDocProps> = ({ onNavigateToPlayground
             {
               icon: Layers,
               title: 'Multi-Level Headers',
-              desc: 'Handles complex merged cells, stacked sub-headers, and irregular block boundaries with 95.4% accuracy.',
+              desc: 'Handles complex merged cells, stacked sub-headers, and irregular block boundaries with high accuracy.',
               iconColor: 'text-zinc-400 dark:text-zinc-500'
             }
           ].map((feature, idx) => (
@@ -101,39 +100,31 @@ export const OverviewDoc: React.FC<OverviewDocProps> = ({ onNavigateToPlayground
           Quickstart
         </h2>
 
-        <CodeBlock
-          title="Install Package"
-          snippets={[
-            {
-              label: 'Python',
-              language: 'bash',
-              code: 'pip install tabulax-py',
-            },
-            {
-              label: 'npm',
-              language: 'bash',
-              code: 'npm install tabulax',
-            },
-            {
-              label: 'pnpm',
-              language: 'bash',
-              code: 'pnpm add tabulax',
-            },
-          ]}
-        />
+        <InstallCommand />
 
         <CodeBlock
-          title="Basic Extraction"
+          title="Basic Extraction (TypeScript)"
           snippets={[
-            {
-              label: 'Python',
-              language: 'python',
-              code: `import tabulax\n\n# Parse financial statement with multiple disconnected tables\nresult = tabulax.parse_file("q3_financials.xlsx")\n\nfor table in result.tables:\n    print(f"Table Region: {table.bounding_box}")\n    print(f"Confidence: {table.confidence * 100:.1f}%")\n    print(table.df.head())`,
-            },
             {
               label: 'TypeScript',
               language: 'typescript',
-              code: `import { Tabulax } from 'tabulax';\n\nconst extractor = new Tabulax();\nconst fileBuffer = await fetch('./q3_financials.xlsx').then(r => r.arrayBuffer());\n\nconst result = await extractor.parseBuffer(fileBuffer);\nconsole.log(\`Found \${result.tables.length} tables with \${result.overallConfidence}% accuracy\`);`,
+              code: `import { extract } from 'tabulax';
+import * as fs from 'fs';
+
+// Read spreadsheet file buffer
+const buffer = fs.readFileSync('financial_report.xlsx');
+
+// Extract all table regions
+const result = await extract(buffer, {
+  forwardFill: true,
+  detectTotals: true,
+});
+
+console.log(\`Found \${result.tables.length} tables in \${result.processingTimeMs}ms\`);
+for (const table of result.tables) {
+  console.log(\`Sheet: \${table.sheetName}, Headers: \${table.headers.join(', ')}\`);
+  console.table(table.rows);
+}`,
             },
           ]}
         />
@@ -152,7 +143,7 @@ export const OverviewDoc: React.FC<OverviewDocProps> = ({ onNavigateToPlayground
             'Step 1: Cell Density Mapping — Calculates structural occupation vectors across row/column bounds.',
             'Step 2: Region Segmentation — Identifies spatial gaps to split multi-table layouts automatically.',
             'Step 3: Header Stack Resolution — Disambiguates parent categories vs leaf data column headers.',
-            'Step 4: Type Schema Inference — Deterministically assigns String, Float, Currency, or Date formats.',
+            'Step 4: Type Schema Inference — Deterministically assigns text, integer, decimal, percentage, currency, date, or boolean types.',
           ].map((step, idx) => (
             <motion.div
               key={idx}

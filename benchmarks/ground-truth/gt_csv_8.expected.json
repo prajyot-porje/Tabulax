@@ -1,0 +1,119 @@
+{
+  "fileName": "gt_csv_8.csv",
+  "expectedTableCount": 1,
+  "expectedHeaders": [
+    "ProductID",
+    "ProductName",
+    "Category",
+    "UnitPrice",
+    "StockQty"
+  ],
+  "expectedRowCount": 15,
+  "expectedRows": [
+    {
+      "ProductID": "PROD-201",
+      "ProductName": "Item 1",
+      "Category": "Office",
+      "UnitPrice": "24.99",
+      "StockQty": "97"
+    },
+    {
+      "ProductID": "PROD-202",
+      "ProductName": "Item 2",
+      "Category": "Electronics",
+      "UnitPrice": "29.99",
+      "StockQty": "94"
+    },
+    {
+      "ProductID": "PROD-203",
+      "ProductName": "Item 3",
+      "Category": "Office",
+      "UnitPrice": "34.99",
+      "StockQty": "91"
+    },
+    {
+      "ProductID": "PROD-204",
+      "ProductName": "Item 4",
+      "Category": "Electronics",
+      "UnitPrice": "39.99",
+      "StockQty": "88"
+    },
+    {
+      "ProductID": "PROD-205",
+      "ProductName": "Item 5",
+      "Category": "Office",
+      "UnitPrice": "44.99",
+      "StockQty": "85"
+    },
+    {
+      "ProductID": "PROD-206",
+      "ProductName": "Item 6",
+      "Category": "Electronics",
+      "UnitPrice": "49.99",
+      "StockQty": "82"
+    },
+    {
+      "ProductID": "PROD-207",
+      "ProductName": "Item 7",
+      "Category": "Office",
+      "UnitPrice": "54.99",
+      "StockQty": "79"
+    },
+    {
+      "ProductID": "PROD-208",
+      "ProductName": "Item 8",
+      "Category": "Electronics",
+      "UnitPrice": "59.99",
+      "StockQty": "76"
+    },
+    {
+      "ProductID": "PROD-209",
+      "ProductName": "Item 9",
+      "Category": "Office",
+      "UnitPrice": "64.99",
+      "StockQty": "73"
+    },
+    {
+      "ProductID": "PROD-210",
+      "ProductName": "Item 10",
+      "Category": "Electronics",
+      "UnitPrice": "69.99",
+      "StockQty": "70"
+    },
+    {
+      "ProductID": "PROD-211",
+      "ProductName": "Item 11",
+      "Category": "Office",
+      "UnitPrice": "74.99",
+      "StockQty": "67"
+    },
+    {
+      "ProductID": "PROD-212",
+      "ProductName": "Item 12",
+      "Category": "Electronics",
+      "UnitPrice": "79.99",
+      "StockQty": "64"
+    },
+    {
+      "ProductID": "PROD-213",
+      "ProductName": "Item 13",
+      "Category": "Office",
+      "UnitPrice": "84.99",
+      "StockQty": "61"
+    },
+    {
+      "ProductID": "PROD-214",
+      "ProductName": "Item 14",
+      "Category": "Electronics",
+      "UnitPrice": "89.99",
+      "StockQty": "58"
+    },
+    {
+      "ProductID": "PROD-215",
+      "ProductName": "Item 15",
+      "Category": "Office",
+      "UnitPrice": "94.99",
+      "StockQty": "55"
+    }
+  ]
+}

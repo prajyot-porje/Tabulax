@@ -13,6 +13,10 @@ out/
 *.xlsx
 *.xls
 *.csv
+!benchmarks/ground-truth/**/*.xlsx
+!benchmarks/ground-truth/**/*.csv
+benchmarks/hard-suite/
+benchmarks/benchmark_results.json
 
 # Environment & local config
 .env

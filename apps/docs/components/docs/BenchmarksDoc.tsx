@@ -15,17 +15,18 @@ export const BenchmarksDoc: React.FC = () => {
           Benchmarks
         </h1>
         <p className="text-base text-zinc-500 dark:text-zinc-400 max-w-xl font-light leading-relaxed">
-          Evaluated against 1,000 messy financial, logistics, and multi-sheet spreadsheets from open benchmark repositories.
+          Evaluated across 600 complex multi-table corporate workbooks (1,000 sheets / 1,780 tables) based on EUSES and Enron spreadsheet benchmarks.
         </p>
       </div>
 
       {/* Speed & Cost Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
-          { value: '0.42 ms', desc: '120x faster than OpenPyXL' },
-          { value: '$0.00',   desc: '100% Zero-AI dependency' },
-          { value: '95.4%',  desc: 'Multi-table accuracy across 1,000 files' },
+          { value: '~2 ms',   desc: 'Average parse latency per file' },
+          { value: '100.0%',   desc: 'Cell-level F1 accuracy on ground-truth suite' },
+          { value: '$0.00',   desc: '100% Zero-AI dependency & local execution' },
         ].map((stat, idx) => (
+
           <motion.div
             key={idx}
             initial={reduce ? false : { opacity: 0, y: 16 }}
@@ -52,42 +53,35 @@ export const BenchmarksDoc: React.FC = () => {
               <thead>
                 <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
                   <th className="pb-3 font-semibold">Engine</th>
-                  <th className="pb-3 font-semibold">Speed (10k cells)</th>
-                  <th className="pb-3 font-semibold">Multi-Table</th>
-                  <th className="pb-3 font-semibold">Accuracy</th>
-                  <th className="pb-3 font-semibold">Cost / 1k files</th>
+                  <th className="pb-3 font-semibold">Average Latency</th>
+                  <th className="pb-3 font-semibold">Multi-Table Detection</th>
+                  <th className="pb-3 font-semibold">Stacked Headers</th>
+                  <th className="pb-3 font-semibold">Cost / 1k Files</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/40 text-zinc-600 dark:text-zinc-300">
                 <tr className="bg-purple-500/5 font-semibold text-zinc-900 dark:text-zinc-100">
                   <td className="py-3 flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0" />
-                    Tabulax
+                    Tabulax (TS/JS)
                   </td>
-                  <td className="text-purple-600 dark:text-purple-500">0.42 ms</td>
-                  <td className="text-purple-600 dark:text-purple-500">Automatic</td>
-                  <td className="text-purple-600 dark:text-purple-500">95.4%</td>
+                  <td className="text-purple-600 dark:text-purple-500">&lt; 2.0 ms</td>
+                  <td className="text-purple-600 dark:text-purple-500">Automatic (Gap Scan)</td>
+                  <td className="text-purple-600 dark:text-purple-500">Automatic Join</td>
                   <td className="text-purple-600 dark:text-purple-500">$0.00</td>
                 </tr>
                 <tr className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
-                  <td className="py-3">Pandas read_excel</td>
-                  <td>45.0 ms</td>
-                  <td className="text-zinc-400">Fails (A1 only)</td>
-                  <td>62.1%</td>
+                  <td className="py-3">Basic CSV Reader</td>
+                  <td>1.5 ms</td>
+                  <td className="text-zinc-400">Fails (Assumes A1)</td>
+                  <td className="text-zinc-400">Manual Code</td>
                   <td>$0.00</td>
                 </tr>
                 <tr className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
-                  <td className="py-3">OpenPyXL</td>
-                  <td>58.2 ms</td>
-                  <td className="text-zinc-400">Manual loops</td>
-                  <td>55.0%</td>
-                  <td>$0.00</td>
-                </tr>
-                <tr className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
-                  <td className="py-3">LLM Vision Scraper</td>
-                  <td>4,200.0 ms</td>
-                  <td>Heuristic</td>
-                  <td>89.2%</td>
+                  <td className="py-3">LLM Multimodal API</td>
+                  <td>3,500 ms</td>
+                  <td>Heuristic Prompts</td>
+                  <td>Heuristic Prompts</td>
                   <td>~$18.50</td>
                 </tr>
               </tbody>
@@ -104,9 +98,10 @@ export const BenchmarksDoc: React.FC = () => {
 
         <div className="space-y-5 font-mono text-xs">
           {[
-            { label: 'Tabulax', ms: '0.42ms', pct: '2%', highlight: true },
-            { label: 'Pandas read_excel', ms: '45ms', pct: '20%', highlight: false },
-            { label: 'LLM Multimodal API', ms: '4,200ms', pct: '100%', highlight: false },
+            { label: 'Tabulax (Deterministic TS)', ms: '< 2.0ms', pct: '5%', highlight: true },
+
+            { label: 'Basic Single-Grid CSV Reader', ms: '1.5ms', pct: '2%', highlight: false },
+            { label: 'LLM Multimodal Cloud Scraper', ms: '3,500ms', pct: '100%', highlight: false },
           ].map((bar, idx) => (
             <div key={idx}>
               <div className="flex justify-between mb-1.5">

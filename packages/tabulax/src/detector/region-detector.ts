@@ -132,8 +132,74 @@ export function detectRegions(grid: CellGrid, predefinedRegions?: TableRegion[])
     }
   }
 
-  // Deduplicate: merge regions that are identical (can happen if no col gap)
-  return deduplicateRegions(candidates);
+  // Bridge vertical sub-sections (e.g. balance sheet sections separated by 1-2 blank rows)
+  const bridged = bridgeVerticalRegions(grid, candidates);
+
+  // Filter out single-column metadata preambles if a multi-column table exists
+  const filtered = filterPreambleRegions(bridged);
+
+  return deduplicateRegions(filtered);
+}
+
+function isHeaderRowCandidate(grid: CellGrid, row: number, colStart: number, colEnd: number): boolean {
+  let textCount = 0;
+  let numCount = 0;
+  for (let c = colStart; c <= colEnd; c++) {
+    const cell = grid[row]?.[c];
+    if (!cell || cell.type === 'empty') continue;
+    if (cell.type === 'number' || cell.type === 'date' || cell.type === 'boolean') {
+      numCount++;
+    } else if (cell.type === 'string') {
+      textCount++;
+    }
+  }
+  // If row contains any numbers or dates, it is a data row, not a new table header
+  if (numCount > 0) return false;
+  // If all cells are text, it's likely a new table header
+  return textCount > 0;
+}
+
+function bridgeVerticalRegions(grid: CellGrid, regions: TableRegion[]): TableRegion[] {
+  if (regions.length <= 1) return regions;
+
+  const result: TableRegion[] = [];
+  let current = { ...regions[0] };
+
+  for (let i = 1; i < regions.length; i++) {
+    const next = regions[i];
+    const isNewHeader = isHeaderRowCandidate(grid, next.startRow, next.startCol, next.endCol);
+
+    // Only bridge if column bounds match, gap <= 3 rows, AND next region does NOT start with a new header row
+    if (
+      !isNewHeader &&
+      next.startCol === current.startCol &&
+      next.endCol === current.endCol &&
+      next.startRow - current.endRow <= 3
+    ) {
+      current.endRow = next.endRow;
+    } else {
+      result.push(current);
+      current = { ...next };
+    }
+  }
+  result.push(current);
+  return result;
+}
+
+
+function filterPreambleRegions(regions: TableRegion[]): TableRegion[] {
+  if (regions.length <= 1) return regions;
+
+  const hasMultiCol = regions.some((r) => r.endCol - r.startCol >= 1);
+  if (!hasMultiCol) return regions;
+
+  // Keep regions that have > 1 col, or single-col regions with > 3 rows
+  return regions.filter((r) => {
+    const cols = r.endCol - r.startCol + 1;
+    const rows = r.endRow - r.startRow + 1;
+    if (cols === 1 && rows <= 2) return false; // Filter single-cell / 2-line preamble
+    return true;
+  });
 }
 
 function deduplicateRegions(regions: TableRegion[]): TableRegion[] {
@@ -145,3 +211,4 @@ function deduplicateRegions(regions: TableRegion[]): TableRegion[] {
     return true;
   });
 }
+

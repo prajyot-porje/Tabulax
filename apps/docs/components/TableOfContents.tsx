@@ -16,42 +16,40 @@ const sectionTocMap: Record<DocSectionId, TocItem[]> = {
     { id: 'core-concepts', title: 'How it works' },
   ],
   installation: [
-    { id: 'python-installation', title: 'Python (tabulax-py)' },
-    { id: 'npm-installation', title: 'Node.js & TypeScript' },
-    { id: 'rust-cli-installation', title: 'Rust Core & CLI' },
+    { id: 'package-installation', title: 'Package Installation' },
+    { id: 'import-usage', title: 'Import & Module Setup' },
     { id: 'system-requirements', title: 'System Requirements' },
   ],
   quickstart: [
-    { id: 'step-1', title: '1. Load Spreadsheet' },
+    { id: 'step-1', title: '1. Load File Buffer' },
     { id: 'step-2', title: '2. Inspect Extracted Tables' },
-    { id: 'step-3', title: '3. Export to Pandas/JSON' },
+    { id: 'step-3', title: '3. Process Data & Types' },
   ],
   'core-features': [
-    { id: 'cell-density', title: '1. Cell Density Mapping' },
+    { id: 'cell-density', title: '1. Region Detection' },
     { id: 'stacked-headers', title: '2. Stacked Headers' },
     { id: 'type-inference', title: '3. Type Inference' },
   ],
   configuration: [
-    { id: 'custom-config', title: 'Custom Configuration' },
-    { id: 'config-table', title: 'Options Reference' },
+    { id: 'custom-config', title: 'Custom Options' },
+    { id: 'config-table', title: 'ExtractOptions Reference' },
   ],
   api: [
-    { id: 'detect-tables', title: 'detect_tables()' },
-    { id: 'infer-types', title: 'infer_types()' },
-    { id: 'config-reference', title: 'ExtractionConfig' },
+    { id: 'extract-fn', title: 'extract()' },
+    { id: 'extract-csv-fn', title: 'extractCSV()' },
+    { id: 'config-reference', title: 'Types & Interfaces' },
   ],
   benchmarks: [
     { id: 'accuracy-suite', title: 'Tool Comparison' },
-    { id: 'latency-metrics', title: 'Latency Metrics' },
+    { id: 'latency-metrics', title: 'Parsing Latency' },
   ],
   integrations: [
-    { id: 'python-pandas', title: 'Python & Pandas' },
-    { id: 'node-typescript', title: 'Node.js' },
-    { id: 'cli-tooling', title: 'CLI Tooling' },
+    { id: 'node-typescript', title: 'Node.js & TypeScript' },
+    { id: 'nextjs-api', title: 'Next.js App Router' },
+    { id: 'browser-webworker', title: 'Browser & Web Worker' },
   ],
   playground: [
     { id: 'live-demo', title: 'Interactive Demo' },
-    { id: 'sample-datasets', title: 'Sample Datasets' },
   ],
 };
 

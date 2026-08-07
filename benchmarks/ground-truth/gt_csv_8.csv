@@ -1,0 +1,19 @@
+Header Metadata: Sales Log Set 8
+Generated: 2026-08-07
+
+ProductID,ProductName,Category,UnitPrice,StockQty
+PROD-201,Item 1,Office,24.99,97
+PROD-202,Item 2,Electronics,29.99,94
+PROD-203,Item 3,Office,34.99,91
+PROD-204,Item 4,Electronics,39.99,88
+PROD-205,Item 5,Office,44.99,85
+PROD-206,Item 6,Electronics,49.99,82
+PROD-207,Item 7,Office,54.99,79
+PROD-208,Item 8,Electronics,59.99,76
+PROD-209,Item 9,Office,64.99,73
+PROD-210,Item 10,Electronics,69.99,70
+PROD-211,Item 11,Office,74.99,67
+PROD-212,Item 12,Electronics,79.99,64
+PROD-213,Item 13,Office,84.99,61
+PROD-214,Item 14,Electronics,89.99,58
+PROD-215,Item 15,Office,94.99,55

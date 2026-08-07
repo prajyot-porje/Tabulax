@@ -4,7 +4,9 @@
   "scripts": {
     "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "dev": "pnpm --filter docs dev",
+    "benchmark": "node packages/tabulax/scripts/run-benchmark.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

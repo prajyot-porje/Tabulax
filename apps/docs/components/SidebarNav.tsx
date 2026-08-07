@@ -116,7 +116,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                           <motion.div
                             layoutId="activeSidebarPill"
                             className="absolute inset-0 rounded-xl bg-muted/90 dark:bg-zinc-800/90 border border-border/50 shadow-2xs"
-                            transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                            transition={{ type: 'spring', stiffness: 320, damping: 30 }}
                           />
                         )}
 

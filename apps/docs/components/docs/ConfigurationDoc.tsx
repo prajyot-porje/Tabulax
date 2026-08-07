@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CodeBlock } from '../CodeBlock';
-import { Settings, Sliders, Shield, Wrench } from 'lucide-react';
+import { Settings } from 'lucide-react';
 
 export const ConfigurationDoc: React.FC = () => {
   const reduce = useReducedMotion();
@@ -23,31 +23,38 @@ export const ConfigurationDoc: React.FC = () => {
           Configuration & Tuning
         </h1>
         <p className="text-base text-zinc-500 dark:text-zinc-400 max-w-2xl font-light leading-relaxed">
-          Fine-tune matrix detection thresholds, header depth parameters, custom cell formatters, date parsing options, and parallel execution threading.
+          Configure extraction parameters: sheet limits, row caps, header separators, merged cell forward-filling, and total row detection.
         </p>
       </div>
 
       {/* Configuration Code Sample */}
       <section id="custom-config" className="space-y-5">
         <h2 className="font-display text-2xl font-normal text-zinc-900 dark:text-zinc-100 tracking-tight">
-          Custom ExtractionConfig
+          Custom ExtractOptions
         </h2>
         <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-2xl">
-          Pass custom configuration objects into <code>parse_file()</code> or <code>detect_tables()</code> to customize confidence sensitivity or multi-threading options.
+          Pass an <code>ExtractOptions</code> object into <code>extract(buffer, options)</code> or <code>extractCSV(input, options)</code>.
         </p>
 
         <CodeBlock
-          title="Full Configuration Options"
+          title="ExtractOptions Code Example"
           snippets={[
-            {
-              label: 'Python',
-              language: 'python',
-              code: `import tabulax\n\n# Instantiate engine with custom parameters\nconfig = tabulax.ExtractionConfig(\n    min_confidence=0.85,          # Filter out low-probability false matrix regions\n    header_max_depth=3,            # Evaluate up to 3 stacked header rows\n    strict_dates=True,             # Enforce strict ISO-8601 validation\n    ignore_blank_rows=True,        # Strip interior empty spacer rows\n    strip_whitespace=True,          # Trim leading/trailing whitespace in strings\n    num_threads=4,                 # Parallelize worksheet scanning\n)\n\nresult = tabulax.parse_file("audit_report.xlsx", config=config)`,
-            },
             {
               label: 'TypeScript',
               language: 'typescript',
-              code: `import { Tabulax, ExtractionConfig } from 'tabulax';\n\nconst config: ExtractionConfig = {\n  minConfidence: 0.85,\n  headerMaxDepth: 3,\n  strictDates: true,\n  ignoreBlankRows: true,\n  stripWhitespace: true,\n};\n\nconst engine = new Tabulax(config);\nconst result = await engine.parseBuffer(fileBuffer);`,
+              code: `import { extract } from 'tabulax';
+import type { ExtractOptions } from 'tabulax';
+
+const options: ExtractOptions = {
+  maxSheets: 5,             // Max worksheets to parse (default: 20)
+  maxRows: 50_000,          // Max rows to evaluate (default: 100,000)
+  headerJoin: ' > ',        // Join multi-level stacked headers with ' > ' (default: ' ')
+  forwardFill: true,        // Forward-fill merged/empty parent cells (default: true)
+  detectTotals: true,       // Automatically detect summary total/subtotal rows (default: true)
+  sheets: ['Q3 Summary'],   // Filter specific sheet names or indices
+};
+
+const result = await extract(fileBuffer, options);`,
             },
           ]}
         />
@@ -64,42 +71,60 @@ export const ConfigurationDoc: React.FC = () => {
             <table className="w-full text-left font-mono text-xs">
               <thead>
                 <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
-                  <th className="pb-3 font-semibold">Property</th>
+                  <th className="pb-3 font-semibold">Option Property</th>
                   <th className="pb-3 font-semibold">Type</th>
                   <th className="pb-3 font-semibold">Default</th>
-                  <th className="pb-3 font-semibold">Behavior & Impact</th>
+                  <th className="pb-3 font-semibold">Description</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/40 text-zinc-600 dark:text-zinc-300">
                 <tr>
-                  <td className="py-3 font-bold text-zinc-900 dark:text-zinc-100">min_confidence</td>
-                  <td className="text-purple-600 dark:text-purple-400">float</td>
-                  <td>0.80</td>
-                  <td className="text-zinc-500 dark:text-zinc-400 font-sans text-xs">Threshold probability score (0.0 - 1.0) required to recognize a table. Higher values reduce false positives.</td>
+                  <td className="py-3 font-bold text-zinc-900 dark:text-zinc-100">maxSheets</td>
+                  <td className="text-purple-600 dark:text-purple-400">number</td>
+                  <td>20</td>
+                  <td className="text-zinc-500 dark:text-zinc-400 font-sans text-xs">Maximum number of worksheets to parse in multi-sheet Excel workbooks.</td>
                 </tr>
                 <tr>
-                  <td className="py-3 font-bold text-zinc-900 dark:text-zinc-100">header_max_depth</td>
-                  <td className="text-purple-600 dark:text-purple-400">int</td>
-                  <td>3</td>
-                  <td className="text-zinc-500 dark:text-zinc-400 font-sans text-xs">Maximum consecutive row depth to check for multi-level stacked categories.</td>
+                  <td className="py-3 font-bold text-zinc-900 dark:text-zinc-100">maxRows</td>
+                  <td className="text-purple-600 dark:text-purple-400">number</td>
+                  <td>100000</td>
+                  <td className="text-zinc-500 dark:text-zinc-400 font-sans text-xs">Maximum row limit per worksheet during matrix extraction.</td>
                 </tr>
                 <tr>
-                  <td className="py-3 font-bold text-zinc-900 dark:text-zinc-100">flatten_headers</td>
-                  <td className="text-purple-600 dark:text-purple-400">bool</td>
-                  <td>True</td>
-                  <td className="text-zinc-500 dark:text-zinc-400 font-sans text-xs">When enabled, flattens hierarchical headers with underscore dividers (e.g. <code>Category_Subitem</code>).</td>
+                  <td className="py-3 font-bold text-zinc-900 dark:text-zinc-100">headerJoin</td>
+                  <td className="text-purple-600 dark:text-purple-400">string</td>
+                  <td>' '</td>
+                  <td className="text-zinc-500 dark:text-zinc-400 font-sans text-xs">Delimiter string used to join multi-row stacked header names.</td>
                 </tr>
                 <tr>
-                  <td className="py-3 font-bold text-zinc-900 dark:text-zinc-100">strict_dates</td>
-                  <td className="text-purple-600 dark:text-purple-400">bool</td>
-                  <td>False</td>
-                  <td className="text-zinc-500 dark:text-zinc-400 font-sans text-xs">Requires strict ISO-8601 formatting for date column classification.</td>
+                  <td className="py-3 font-bold text-zinc-900 dark:text-zinc-100">forwardFill</td>
+                  <td className="text-purple-600 dark:text-purple-400">boolean</td>
+                  <td>true</td>
+                  <td className="text-zinc-500 dark:text-zinc-400 font-sans text-xs">Automatically forward-fills blank/merged parent cells down data rows.</td>
                 </tr>
                 <tr>
-                  <td className="py-3 font-bold text-zinc-900 dark:text-zinc-100">num_threads</td>
-                  <td className="text-purple-600 dark:text-purple-400">int</td>
-                  <td>0 (auto)</td>
-                  <td className="text-zinc-500 dark:text-zinc-400 font-sans text-xs">Number of worker threads used for parallel sheet matrix analysis. 0 uses CPU core count.</td>
+                  <td className="py-3 font-bold text-zinc-900 dark:text-zinc-100">detectTotals</td>
+                  <td className="text-purple-600 dark:text-purple-400">boolean</td>
+                  <td>true</td>
+                  <td className="text-zinc-500 dark:text-zinc-400 font-sans text-xs">Detects subtotal and total summary rows inside matrix tables.</td>
+                </tr>
+                <tr>
+                  <td className="py-3 font-bold text-zinc-900 dark:text-zinc-100">sheets</td>
+                  <td className="text-purple-600 dark:text-purple-400">(string | number)[]</td>
+                  <td>undefined</td>
+                  <td className="text-zinc-500 dark:text-zinc-400 font-sans text-xs">Optional filter array specifying sheet names or zero-indexed sheet indices to parse.</td>
+                </tr>
+                <tr>
+                  <td className="py-3 font-bold text-zinc-900 dark:text-zinc-100">filename</td>
+                  <td className="text-purple-600 dark:text-purple-400">string</td>
+                  <td>undefined</td>
+                  <td className="text-zinc-500 dark:text-zinc-400 font-sans text-xs">File name used to assist format detection when mimeType is absent.</td>
+                </tr>
+                <tr>
+                  <td className="py-3 font-bold text-zinc-900 dark:text-zinc-100">mimeType</td>
+                  <td className="text-purple-600 dark:text-purple-400">string</td>
+                  <td>undefined</td>
+                  <td className="text-zinc-500 dark:text-zinc-400 font-sans text-xs">Explicit MIME type override for format detection (e.g. application/vnd.openxmlformats-officedocument.spreadsheetml.sheet).</td>
                 </tr>
               </tbody>
             </table>
@@ -110,3 +135,4 @@ export const ConfigurationDoc: React.FC = () => {
     </div>
   );
 };
+

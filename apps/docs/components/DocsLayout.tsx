@@ -75,7 +75,7 @@ export const DocsLayout: React.FC = () => {
           activeSection={activeSection}
           onSelectSection={(id) => {
             setActiveSection(id);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
           }}
           mobileMenuOpen={mobileMenuOpen}
           setMobileMenuOpen={setMobileMenuOpen}

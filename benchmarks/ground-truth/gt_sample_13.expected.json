@@ -1,0 +1,176 @@
+{
+  "fileName": "gt_sample_13.xlsx",
+  "expectedTableCount": 1,
+  "expectedHeaders": [
+    "Employee ID",
+    "Full Name",
+    "Department",
+    "Hire Date",
+    "Base Salary",
+    "Performance Rating"
+  ],
+  "expectedRowCount": 20,
+  "expectedRows": [
+    {
+      "Employee ID": "EMP-1001",
+      "Full Name": "Employee 1",
+      "Department": "Marketing",
+      "Hire Date": "2022-02-15",
+      "Base Salary": 52500,
+      "Performance Rating": "3.6"
+    },
+    {
+      "Employee ID": "EMP-1002",
+      "Full Name": "Employee 2",
+      "Department": "Sales",
+      "Hire Date": "2022-03-15",
+      "Base Salary": 55000,
+      "Performance Rating": "3.7"
+    },
+    {
+      "Employee ID": "EMP-1003",
+      "Full Name": "Employee 3",
+      "Department": "Finance",
+      "Hire Date": "2022-04-15",
+      "Base Salary": 57500,
+      "Performance Rating": "3.8"
+    },
+    {
+      "Employee ID": "EMP-1004",
+      "Full Name": "Employee 4",
+      "Department": "Support",
+      "Hire Date": "2022-05-15",
+      "Base Salary": 60000,
+      "Performance Rating": "3.9"
+    },
+    {
+      "Employee ID": "EMP-1005",
+      "Full Name": "Employee 5",
+      "Department": "Engineering",
+      "Hire Date": "2022-06-15",
+      "Base Salary": 62500,
+      "Performance Rating": "4.0"
+    },
+    {
+      "Employee ID": "EMP-1006",
+      "Full Name": "Employee 6",
+      "Department": "Marketing",
+      "Hire Date": "2022-07-15",
+      "Base Salary": 65000,
+      "Performance Rating": "4.1"
+    },
+    {
+      "Employee ID": "EMP-1007",
+      "Full Name": "Employee 7",
+      "Department": "Sales",
+      "Hire Date": "2022-08-15",
+      "Base Salary": 67500,
+      "Performance Rating": "4.2"
+    },
+    {
+      "Employee ID": "EMP-1008",
+      "Full Name": "Employee 8",
+      "Department": "Finance",
+      "Hire Date": "2022-09-15",
+      "Base Salary": 70000,
+      "Performance Rating": "4.3"
+    },
+    {
+      "Employee ID": "EMP-1009",
+      "Full Name": "Employee 9",
+      "Department": "Support",
+      "Hire Date": "2022-01-15",
+      "Base Salary": 72500,
+      "Performance Rating": "4.4"
+    },
+    {
+      "Employee ID": "EMP-1010",
+      "Full Name": "Employee 10",
+      "Department": "Engineering",
+      "Hire Date": "2022-02-15",
+      "Base Salary": 75000,
+      "Performance Rating": "4.5"
+    },
+    {
+      "Employee ID": "EMP-1011",
+      "Full Name": "Employee 11",
+      "Department": "Marketing",
+      "Hire Date": "2022-03-15",
+      "Base Salary": 77500,
+      "Performance Rating": "4.6"
+    },
+    {
+      "Employee ID": "EMP-1012",
+      "Full Name": "Employee 12",
+      "Department": "Sales",
+      "Hire Date": "2022-04-15",
+      "Base Salary": 80000,
+      "Performance Rating": "4.7"
+    },
+    {
+      "Employee ID": "EMP-1013",
+      "Full Name": "Employee 13",
+      "Department": "Finance",
+      "Hire Date": "2022-05-15",
+      "Base Salary": 82500,
+      "Performance Rating": "4.8"
+    },
+    {
+      "Employee ID": "EMP-1014",
+      "Full Name": "Employee 14",
+      "Department": "Support",
+      "Hire Date": "2022-06-15",
+      "Base Salary": 85000,
+      "Performance Rating": "4.9"
+    },
+    {
+      "Employee ID": "EMP-1015",
+      "Full Name": "Employee 15",
+      "Department": "Engineering",
+      "Hire Date": "2022-07-15",
+      "Base Salary": 87500,
+      "Performance Rating": "3.5"
+    },
+    {
+      "Employee ID": "EMP-1016",
+      "Full Name": "Employee 16",
+      "Department": "Marketing",
+      "Hire Date": "2022-08-15",
+      "Base Salary": 90000,
+      "Performance Rating": "3.6"
+    },
+    {
+      "Employee ID": "EMP-1017",
+      "Full Name": "Employee 17",
+      "Department": "Sales",
+      "Hire Date": "2022-09-15",
+      "Base Salary": 92500,
+      "Performance Rating": "3.7"
+    },
+    {
+      "Employee ID": "EMP-1018",
+      "Full Name": "Employee 18",
+      "Department": "Finance",
+      "Hire Date": "2022-01-15",
+      "Base Salary": 95000,
+      "Performance Rating": "3.8"
+    },
+    {
+      "Employee ID": "EMP-1019",
+      "Full Name": "Employee 19",
+      "Department": "Support",
+      "Hire Date": "2022-02-15",
+      "Base Salary": 97500,
+      "Performance Rating": "3.9"
+    },
+    {
+      "Employee ID": "EMP-1020",
+      "Full Name": "Employee 20",
+      "Department": "Engineering",
+      "Hire Date": "2022-03-15",
+      "Base Salary": 100000,
+      "Performance Rating": "4.0"
+    }
+  ],
+  "expectedTotalRowsCount": 1
+}
