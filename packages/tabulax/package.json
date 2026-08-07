@@ -1,6 +1,6 @@
 {
   "name": "tabulax",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Extract structured tables from any Excel/CSV file with 95%+ accuracy. Zero AI dependency.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -34,7 +34,7 @@
   "bugs": {
     "url": "https://github.com/prajyot-porje/tabulax/issues"
   },
-  "homepage": "https://github.com/prajyot-porje/tabulax#readme",
+  "homepage": "https://tabulax-documentation.vercel.app",
 
   "scripts": {
     "build": "tsup",

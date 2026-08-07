@@ -4,10 +4,13 @@
 
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![npm version](https://img.shields.io/npm/v/tabulax.svg)](https://www.npmjs.com/package/tabulax)
+[![Documentation](https://img.shields.io/badge/docs-tabulax--documentation.vercel.app-blue)](https://tabulax-documentation.vercel.app)
 
 ## Overview
 
 Tabulax is a high-performance, deterministic table extraction engine for Node.js. It handles multi-table workbooks, hierarchical stacked headers, sparse financial sheets, and messy CSVs — all without AI or cloud dependencies.
+
+📖 **Full Documentation & Interactive Playground:** [tabulax-documentation.vercel.app](https://tabulax-documentation.vercel.app)
 
 ## Monorepo Structure
 

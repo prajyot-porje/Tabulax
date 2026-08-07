@@ -4,6 +4,7 @@
 [![license](https://img.shields.io/npm/l/tabulax.svg?color=blue)](https://github.com/prajyot-porje/tabulax/blob/main/LICENSE)
 [![bundle size](https://img.shields.io/bundlephobia/minzip/tabulax.svg?color=emerald)](https://bundlephobia.com/package/tabulax)
 [![typescript](https://img.shields.io/badge/TypeScript-Ready-3178c6.svg)](https://www.typescriptlang.org/)
+[![documentation](https://img.shields.io/badge/docs-tabulax--documentation.vercel.app-7c3aed)](https://tabulax-documentation.vercel.app)
 
 > **Extract structured data tables from any Excel (.xlsx, .xlsm) or CSV file with 95%+ precision and 100% cell-level accuracy. Zero AI dependencies, sub-3ms execution latency.**
 

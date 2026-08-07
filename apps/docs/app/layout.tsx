@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Tabulax — Zero-AI Structured Table Extractor for Excel & CSV',
     description: 'Extract multi-table regions, multi-level headers, and infer data types from Excel (.xlsx) and CSV files with 95%+ accuracy.',
-    url: 'https://tabulax.dev',
+    url: 'https://tabulax-documentation.vercel.app',
     siteName: 'Tabulax Documentation',
     type: 'website',
   },
