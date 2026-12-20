@@ -15,7 +15,7 @@ cleanup() {
 trap cleanup EXIT
 
 port=$(docker port "$container" 8080/tcp)
-curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 \
+curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 --retry-max-time 25 --max-time 5 \
   "http://$port/" --output "$html"
 grep -qi '<title>Tabulax' "$html"
 curl --fail --silent --show-error --max-time 5 "http://$port/logo/icon.svg" --output /dev/null
