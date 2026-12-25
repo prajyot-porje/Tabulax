@@ -33,8 +33,8 @@ function emptyCell(): EnrichedCell {
   };
 }
 
-function hasBorder(b: ExcelJS.Border | undefined): boolean {
-  return !!b?.style && b.style !== 'none';
+function hasBorder(border: { style?: string } | undefined): boolean {
+  return !!border?.style && border.style !== 'none';
 }
 
 function extractBgColor(fill: ExcelJS.Fill | undefined): string | null {
@@ -49,7 +49,7 @@ function getCellValue(cell: ExcelJS.Cell): EnrichedCell['value'] {
   if (v === null || v === undefined) return null;
   if (v instanceof Date) return v;
   if (typeof v === 'object') {
-    if ('richText' in v) return (v as ExcelJS.RichText).richText.map((r) => r.text).join('');
+    if ('richText' in v) return v.richText.map((r) => r.text).join('');
     if ('error' in v) return null;
     if ('formula' in v && 'result' in v) {
       const res = (v as ExcelJS.CellFormulaValue).result;
@@ -120,7 +120,12 @@ function extractDefinedTables(worksheet: ExcelJS.Worksheet): DefinedTable[] {
 
 export async function parseXlsx(buffer: Buffer): Promise<ParsedSheet[]> {
   const wb = new ExcelJS.Workbook();
-  await wb.xlsx.load(buffer);
+  const backingBuffer = buffer.buffer;
+  const workbookData =
+    backingBuffer instanceof ArrayBuffer && buffer.byteLength === backingBuffer.byteLength
+      ? backingBuffer
+      : Uint8Array.from(buffer).buffer;
+  await wb.xlsx.load(workbookData);
 
   const sheets: ParsedSheet[] = [];
 

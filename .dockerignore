@@ -1,0 +1,10 @@
+**/node_modules
+**/.next
+**/dist
+**/*.tsbuildinfo
+**/.env*
+.git
+.github
+.claude
+benchmarks
+apps/docs/public/video-frames
