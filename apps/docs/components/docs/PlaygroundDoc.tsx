@@ -1,294 +1,223 @@
 'use client';
 
-import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { Database, RefreshCw, FileSpreadsheet, Eye, Code } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { FileSpreadsheet, Play, Loader2, Table2, Braces, AlertCircle, Inbox } from 'lucide-react';
+import type { ExtractResult } from 'tabulax';
+import { cn } from '@/lib/utils';
 
-interface ExtractedTable {
-  id: string;
-  name: string;
-  bbox: string;
-  rowsCount: number;
-  colsCount: number;
-  confidence: number;
-  headers: string[];
-  types: string[];
-  rows: (string | number)[][];
-}
+const SAMPLES = [
+  { id: 'roster-xlsx', file: 'employee-roster.xlsx', type: 'XLSX', desc: 'Employee roster workbook: one sheet, one table with a total row.' },
+  { id: 'sales-csv', file: 'sales-log.csv', type: 'CSV', desc: 'Same sales log as CSV: two metadata lines, a blank row, then the table.' },
+] as const;
 
-const sampleDatasets: Record<string, { title: string; desc: string; tables: ExtractedTable[] }> = {
-  financial: {
-    title: 'Q3 Financial Income & Balance Sheet',
-    desc: 'Contains two distinct financial tables with title metadata, currency formatting, and stacked headers.',
-    tables: [
-      {
-        id: 't1',
-        name: 'Revenue & Operating Expenses',
-        bbox: 'B4:E9',
-        rowsCount: 4,
-        colsCount: 4,
-        confidence: 0.98,
-        headers: ['Line Item', 'Q1 2026', 'Q2 2026', 'Q3 2026 (Est)'],
-        types: ['String', 'Currency', 'Currency', 'Currency'],
-        rows: [
-          ['Subscription Revenue', '$1,420,000', '$1,850,000', '$2,100,000'],
-          ['Enterprise Licenses', '$890,000', '$1,050,000', '$1,300,000'],
-          ['R&D Expenditure', '-$450,000', '-$520,000', '-$600,000'],
-          ['Net Income (EBITDA)', '$1,860,000', '$2,380,000', '$2,800,000'],
-        ],
-      },
-      {
-        id: 't2',
-        name: 'Assets & Liabilities Summary',
-        bbox: 'B12:E15',
-        rowsCount: 3,
-        colsCount: 4,
-        confidence: 0.94,
-        headers: ['Account Category', 'Current Assets', 'Long-term Debt', 'Equity'],
-        types: ['String', 'Currency', 'Currency', 'Currency'],
-        rows: [
-          ['Liquid Cash Reserves', '$4,500,000', '$0', '$4,500,000'],
-          ['Equipment & Infrastructure', '$1,200,000', '$350,000', '$850,000'],
-          ['Total Balance', '$5,700,000', '$350,000', '$5,350,000'],
-        ],
-      },
-    ],
-  },
-  logistics: {
-    title: 'Global Supply Chain & Inventory Matrix',
-    desc: 'Multi-region warehouse log featuring SKU identifiers, stock quantities, and date timestamps.',
-    tables: [
-      {
-        id: 't1',
-        name: 'US-East Warehouse Inventory',
-        bbox: 'A2:F6',
-        rowsCount: 4,
-        colsCount: 5,
-        confidence: 0.96,
-        headers: ['SKU Code', 'Item Description', 'Quantity', 'Reorder Threshold', 'Last Restock'],
-        types: ['String', 'String', 'Integer', 'Integer', 'Date'],
-        rows: [
-          ['SKU-8921', 'Industrial Router X4', '1,450', '200', '2026-07-28'],
-          ['SKU-4412', 'Fiber Optic Cable 50m', '3,200', '500', '2026-08-01'],
-          ['SKU-9011', 'Server Rack 42U', '120', '30', '2026-07-15'],
-          ['SKU-3109', 'Uninterruptible Power Supply', '410', '100', '2026-08-04'],
-        ],
-      },
-    ],
-  },
-  survey: {
-    title: 'Customer Feedback & NPS Ratings',
-    desc: 'Mixed numeric ratings, user emails, and qualitative sentiment flags.',
-    tables: [
-      {
-        id: 't1',
-        name: 'NPS Survey Responses',
-        bbox: 'C3:G7',
-        rowsCount: 4,
-        colsCount: 5,
-        confidence: 0.92,
-        headers: ['User Identifier', 'NPS Score', 'Category', 'Response Time', 'Sentiment'],
-        types: ['String', 'Integer', 'String', 'Float', 'String'],
-        rows: [
-          ['usr_99812@corp.io', '10', 'Promoter', '1.2s', 'Positive'],
-          ['usr_44102@dev.net', '9', 'Promoter', '0.8s', 'Positive'],
-          ['usr_11094@ops.org', '6', 'Detractor', '3.4s', 'Neutral'],
-          ['usr_77231@fin.co', '10', 'Promoter', '1.1s', 'Positive'],
-        ],
-      },
-    ],
-  },
+type State =
+  | { status: 'idle' }
+  | { status: 'pending' }
+  | { status: 'error'; message: string }
+  | { status: 'done'; result: ExtractResult; bytes: number; roundTripMs: number; sample: string };
+
+const COL = (i: number) => {
+  let s = '';
+  for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s;
+  return s;
 };
+const range = (r: { startRow: number; endRow: number; startCol: number; endCol: number }) =>
+  `${COL(r.startCol)}${r.startRow + 1}:${COL(r.endCol)}${r.endRow + 1}`;
 
 export const PlaygroundDoc: React.FC = () => {
-  const [selectedKey, setSelectedKey] = useState<string>('financial');
-  const [activeTab, setActiveTab] = useState<'visual' | 'json'>('visual');
-  const [isExtracting, setIsExtracting] = useState(false);
-  const reduce = useReducedMotion();
+  const [sampleId, setSampleId] = useState<string>(SAMPLES[0].id);
+  const [forwardFill, setForwardFill] = useState(true);
+  const [detectTotals, setDetectTotals] = useState(true);
+  const [view, setView] = useState<'table' | 'json'>('table');
+  const [state, setState] = useState<State>({ status: 'idle' });
+  const runId = useRef(0);
+  const sample = SAMPLES.find((s) => s.id === sampleId) ?? SAMPLES[0];
 
-  const dataset = sampleDatasets[selectedKey] || sampleDatasets.financial;
-
-  const handleRunExtraction = () => {
-    setIsExtracting(true);
-    setTimeout(() => {
-      setIsExtracting(false);
-    }, 400);
+  const run = async () => {
+    const id = ++runId.current;
+    setState({ status: 'pending' });
+    const t0 = performance.now();
+    try {
+      const res = await fetch('/api/playground', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ sample: sampleId, forwardFill, detectTotals }),
+      });
+      const data = await res.json();
+      if (id !== runId.current) return; // a newer run superseded this one
+      if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
+      setState({ status: 'done', result: data.result, bytes: data.bytes, roundTripMs: performance.now() - t0, sample: sample.file });
+    } catch (e) {
+      if (id !== runId.current) return;
+      setState({ status: 'error', message: e instanceof Error ? e.message : 'Extraction failed.' });
+    }
   };
 
+  const pick = (id: string) => {
+    runId.current++; // drop any in-flight result for the old sample
+    setSampleId(id);
+    setState({ status: 'idle' });
+  };
+
+  const btn = 'pressable rounded-md border px-3 py-2 min-h-[44px] text-xs font-medium';
+
   return (
-    <div className="space-y-16 animate-entry">
-      
-      {/* Title */}
-      <div className="space-y-2 border-b border-zinc-200 dark:border-zinc-800 pb-6">
-        <div className="flex items-center gap-2">
-          <span className="rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 text-xs font-mono text-zinc-500 dark:text-zinc-400">
-            INTERACTIVE ENVIRONMENT
-          </span>
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-3xl">
-          Live Matrix Extraction Playground
-        </h1>
+    <div className="space-y-6 animate-entry">
+      <div className="space-y-2 border-b border-zinc-200 dark:border-zinc-800 pb-5">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-3xl">Playground</h1>
         <p className="text-xs text-zinc-600 dark:text-zinc-400 max-w-xl">
-          Select a sample spreadsheet matrix to observe how Tabulax segments multi-table regions and infers column schemas deterministically.
+          Turn a checked-in spreadsheet into tables. Each run calls the real <code className="font-mono">extract()</code> from the tabulax library.
         </p>
       </div>
 
-      {/* Dataset Selection Bar */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {Object.entries(sampleDatasets).map(([key, item], idx) => {
-          const isSelected = selectedKey === key;
-          return (
-            <motion.button
-              key={key}
-              initial={reduce ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.23, 1, 0.32, 1] }}
-              onClick={() => {
-                setSelectedKey(key);
-                handleRunExtraction();
-              }}
-              className={`p-3.5 text-left rounded-xl border transition-all pressable ${
-                isSelected
-                  ? 'border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-sm'
-                  : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-700 hover:text-zinc-900 dark:hover:text-zinc-200'
-              }`}
-            >
-              <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="flex items-center gap-1.5">
-                  <FileSpreadsheet className={`h-3.5 w-3.5 ${isSelected ? 'text-purple-600 dark:text-purple-500' : 'text-zinc-500'}`} />
-                  {item.title}
-                </span>
+      <div className="grid gap-6 lg:grid-cols-[320px_1fr] lg:items-start">
+        {/* Controls: picker + Run first on every width */}
+        <div className="space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 lg:sticky lg:top-20">
+          <fieldset className="space-y-2">
+            <legend className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-2">Sample</legend>
+            {SAMPLES.map((s) => (
+              <label
+                key={s.id}
+                className={cn(
+                  'flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border px-3 text-xs has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-purple-600',
+                  sampleId === s.id
+                    ? 'border-purple-600 bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100'
+                    : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400',
+                )}
+              >
+                <input type="radio" name="sample" className="sr-only" checked={sampleId === s.id} onChange={() => pick(s.id)} />
+                <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+                <span className="font-mono">{s.file}</span>
+                <span className="ml-auto text-[10px] text-zinc-500">{s.type}</span>
+              </label>
+            ))}
+          </fieldset>
+
+          <button
+            onClick={run}
+            disabled={state.status === 'pending'}
+            className={cn(btn, 'flex w-full items-center justify-center gap-2 border-purple-700 bg-purple-700 text-white hover:bg-purple-800 disabled:opacity-70')}
+          >
+            {state.status === 'pending' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+            {state.status === 'pending' ? 'Extracting…' : 'Extract tables'}
+          </button>
+
+          <details className="text-xs text-zinc-600 dark:text-zinc-400">
+            <summary className="cursor-pointer min-h-[44px] flex items-center font-medium text-zinc-900 dark:text-zinc-100">Sample details &amp; options</summary>
+            <p className="pb-3 leading-relaxed">{sample.desc}</p>
+            <div className="space-y-1">
+              <label className="flex min-h-[44px] items-center gap-2">
+                <input type="checkbox" checked={forwardFill} onChange={(e) => setForwardFill(e.target.checked)} /> forwardFill
+              </label>
+              <label className="flex min-h-[44px] items-center gap-2">
+                <input type="checkbox" checked={detectTotals} onChange={(e) => setDetectTotals(e.target.checked)} /> detectTotals
+              </label>
+            </div>
+          </details>
+        </div>
+
+        {/* Result */}
+        <div className="min-w-0 space-y-4" aria-live="polite">
+          {state.status === 'idle' && (
+            <Notice icon={<Inbox className="h-4 w-4" />}>Pick a sample and choose “Extract tables” to see real output.</Notice>
+          )}
+          {state.status === 'pending' && <Notice icon={<Loader2 className="h-4 w-4 animate-spin" />}>Extracting {sample.file}…</Notice>}
+          {state.status === 'error' && (
+            <Notice icon={<AlertCircle className="h-4 w-4 text-red-600" />} role="alert">
+              Extraction failed: {state.message}
+            </Notice>
+          )}
+          {state.status === 'done' && (
+            <>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3 font-mono text-xs xl:grid-cols-4">
+                <Meta k="Tables" v={String(state.result.tables.length)} />
+                <Meta k="Confidence" v={`${(state.result.confidence * 100).toFixed(1)}%`} />
+                <Meta k="Library time" v={`${state.result.processingTimeMs} ms`} />
+                <Meta k="Round trip" v={`${state.roundTripMs.toFixed(0)} ms`} />
+                <Meta k="File" v={`${state.sample} (${state.bytes} B)`} />
+                <Meta k="Sheets" v={state.result.sheets.map((s) => s.name).join(', ') || '—'} />
+                <Meta k="Warnings" v={String(state.result.warnings.length)} />
+              </dl>
+
+              <div role="tablist" aria-label="Result view" className="inline-flex gap-1 rounded-lg border border-zinc-200 dark:border-zinc-800 p-1">
+                {([['table', 'Tables', Table2], ['json', 'JSON', Braces]] as const).map(([v, label, Icon]) => (
+                  <button
+                    key={v}
+                    role="tab"
+                    aria-selected={view === v}
+                    onClick={() => setView(v)}
+                    className={cn('pressable flex min-h-[44px] items-center gap-1.5 rounded-md px-3 text-xs', view === v ? 'bg-zinc-100 dark:bg-zinc-800 font-semibold text-zinc-900 dark:text-zinc-100' : 'text-zinc-500')}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {label}
+                  </button>
+                ))}
               </div>
-              <p className="mt-1 text-xs text-zinc-500 line-clamp-2 leading-relaxed">
-                {item.desc}
-              </p>
-            </motion.button>
-          );
-        })}
+
+              {state.result.tables.length === 0 ? (
+                <Notice icon={<Inbox className="h-4 w-4" />}>No tables found in {state.sample}.</Notice>
+              ) : view === 'json' ? (
+                <pre className="max-h-[480px] overflow-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 font-mono text-xs text-zinc-700 dark:text-zinc-300">
+                  {JSON.stringify(state.result, null, 2)}
+                </pre>
+              ) : (
+                state.result.tables.map((t) => (
+                  <section key={t.id} className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+                    <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-4 py-3 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                      <span className="font-semibold text-zinc-900 dark:text-zinc-100">{t.sheetName}</span>
+                      <span>Range {range(t.region)}</span>
+                      <span>{t.rowCount} rows × {t.columnCount} cols</span>
+                      <span>{(t.confidence * 100).toFixed(1)}% confidence</span>
+                      {t.totalRows.length > 0 && <span>Totals: {t.totalRows.map((r) => r.label).join(', ')}</span>}
+                    </header>
+                    <div className="max-h-[420px] overflow-auto p-4">
+                      <table className="w-full text-left font-mono text-xs">
+                        <thead>
+                          <tr className="border-b border-zinc-200 dark:border-zinc-800">
+                            {t.headers.map((h, i) => (
+                              <th key={i} className="pb-2 pr-4 font-semibold text-zinc-900 dark:text-zinc-100">
+                                {h}
+                                <span className="block text-[10px] font-normal text-zinc-500">{t.columnTypes[i]?.inferredType}</span>
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800/40 text-zinc-600 dark:text-zinc-300">
+                          {t.raw.map((row, r) => (
+                            <tr key={r}>
+                              {row.map((cell, c) => (
+                                <td key={c} className="py-2 pr-4">{cell === null ? '' : String(cell)}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                ))
+              )}
+            </>
+          )}
+        </div>
       </div>
-
-      {/* Control Bar & Mode Toggles */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 shadow-sm">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleRunExtraction}
-            disabled={isExtracting}
-            className="flex items-center gap-1.5 rounded bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors pressable"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isExtracting ? 'animate-spin' : ''}`} />
-            <span>{isExtracting ? 'Segmenting...' : 'Re-Run Matrix Engine'}</span>
-          </button>
-          <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 hidden sm:inline">
-            Status: <span className="text-purple-600 dark:text-purple-500 font-semibold">200 OK (0.4ms)</span>
-          </span>
-        </div>
-
-        {/* View Switcher */}
-        <div className="flex items-center gap-1 bg-zinc-50 dark:bg-zinc-950 p-1 rounded-lg border border-zinc-200 dark:border-zinc-800">
-          <button
-            onClick={() => setActiveTab('visual')}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs transition-colors pressable ${
-              activeTab === 'visual'
-                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-semibold shadow-sm'
-                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-            }`}
-          >
-            <Eye className="h-3.5 w-3.5" />
-            <span>Table Inspector</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('json')}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs transition-colors pressable ${
-              activeTab === 'json'
-                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-semibold shadow-sm'
-                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-            }`}
-          >
-            <Code className="h-3.5 w-3.5" />
-            <span>Raw JSON Output</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Main Extracted Output View */}
-      {activeTab === 'visual' ? (
-        <div className="space-y-6">
-          {dataset.tables.map((table, idx) => (
-            <motion.div
-              key={table.id}
-              initial={reduce ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: idx * 0.1, ease: [0.23, 1, 0.32, 1] }}
-              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm"
-            >
-              
-              {/* Card Header */}
-              <div className="flex flex-wrap items-center justify-between border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-4 py-3 text-xs">
-                <div className="flex items-center gap-2">
-                  <Database className="h-4 w-4 text-purple-600 dark:text-purple-500" />
-                  <span className="font-semibold text-zinc-900 dark:text-zinc-100">{table.name}</span>
-                  <span className="rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 px-1.5 py-0.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                    BBox: {table.bbox}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                  <span>{table.rowsCount} Rows × {table.colsCount} Cols</span>
-                  <span className="text-purple-600 dark:text-purple-500 font-semibold">
-                    {(table.confidence * 100).toFixed(1)}% Confidence
-                  </span>
-                </div>
-              </div>
-
-              {/* Table Matrix */}
-              <div className="overflow-x-auto p-4">
-                <table className="w-full text-left font-mono text-xs">
-                  <thead>
-                    <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
-                      {table.headers.map((h, i) => (
-                        <th key={i} className="pb-2 font-semibold">
-                          <div className="flex flex-col gap-0.5">
-                            <span className="text-zinc-900 dark:text-zinc-100">{h}</span>
-                            <span className="text-xs font-normal text-zinc-500">
-                              [{table.types[i]}]
-                            </span>
-                          </div>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800/40 text-zinc-600 dark:text-zinc-300">
-                    {table.rows.map((row, rIdx) => (
-                      <tr key={rIdx} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors">
-                        {row.map((cell, cIdx) => (
-                          <td key={cIdx} className="py-2.5 pr-4">
-                            {cell}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-            </motion.div>
-          ))}
-        </div>
-      ) : (
-        /* JSON Output Tab */
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 font-mono text-xs text-zinc-700 dark:text-zinc-300 overflow-x-auto shadow-sm"
-        >
-          <pre>{JSON.stringify(dataset, null, 2)}</pre>
-        </motion.div>
-      )}
-
     </div>
   );
 };
+
+function Notice({ icon, children, role }: { icon: React.ReactNode; children: React.ReactNode; role?: string }) {
+  return (
+    <div role={role} className="flex items-center gap-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 p-4 text-xs text-zinc-600 dark:text-zinc-400">
+      {icon}
+      <span>{children}</span>
+    </div>
+  );
+}
+
+function Meta({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-zinc-500">{k}</dt>
+      <dd className="truncate text-zinc-900 dark:text-zinc-100">{v}</dd>
+    </div>
+  );
+}

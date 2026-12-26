@@ -15,6 +15,7 @@ out/
 *.csv
 !benchmarks/ground-truth/**/*.xlsx
 !benchmarks/ground-truth/**/*.csv
+!apps/docs/public/samples/*
 benchmarks/hard-suite/
 benchmarks/benchmark_results.json
 
