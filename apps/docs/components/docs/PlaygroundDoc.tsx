@@ -43,9 +43,9 @@ export const PlaygroundDoc: React.FC = () => {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ sample: sampleId, forwardFill, detectTotals }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
       if (id !== runId.current) return; // a newer run superseded this one
-      if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
+      if (!res.ok || !data) throw new Error(data?.error ?? `Request failed (${res.status})`);
       setState({ status: 'done', result: data.result, bytes: data.bytes, roundTripMs: performance.now() - t0, sample: sample.file });
     } catch (e) {
       if (id !== runId.current) return;
@@ -79,7 +79,7 @@ export const PlaygroundDoc: React.FC = () => {
               <label
                 key={s.id}
                 className={cn(
-                  'flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border px-3 text-xs has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-purple-600',
+                  'flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border px-3 text-xs has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-purple-600 dark:has-[:focus-visible]:ring-purple-400',
                   sampleId === s.id
                     ? 'border-purple-600 bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100'
                     : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400',
@@ -103,7 +103,7 @@ export const PlaygroundDoc: React.FC = () => {
           </button>
 
           <details className="text-xs text-zinc-600 dark:text-zinc-400">
-            <summary className="cursor-pointer min-h-[44px] flex items-center font-medium text-zinc-900 dark:text-zinc-100">Sample details &amp; options</summary>
+            <summary className="cursor-pointer min-h-[44px] py-3 font-medium text-zinc-900 dark:text-zinc-100">Sample details &amp; options</summary>
             <p className="pb-3 leading-relaxed">{sample.desc}</p>
             <div className="space-y-1">
               <label className="flex min-h-[44px] items-center gap-2">

@@ -14,10 +14,11 @@ export async function POST(request: Request) {
   let body: { sample?: unknown; forwardFill?: unknown; detectTotals?: unknown };
   try {
     body = await request.json();
+    if (body === null || typeof body !== 'object') throw new Error('not an object');
   } catch {
     return Response.json({ error: 'Request body must be JSON.' }, { status: 400 });
   }
-  const filename = typeof body.sample === 'string' ? SAMPLES[body.sample] : undefined;
+  const filename = typeof body.sample === 'string' && Object.hasOwn(SAMPLES, body.sample) ? SAMPLES[body.sample] : undefined;
   if (!filename) return Response.json({ error: 'Unknown sample.' }, { status: 400 });
 
   try {
